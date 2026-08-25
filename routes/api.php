@@ -9,6 +9,8 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Category\CategoryController;
 use App\Http\Controllers\Comment\CommentController;
 use App\Http\Controllers\User\UserController;
+use App\Http\Controllers\Skill\SkillGroupController;
+use App\Http\Controllers\Skill\SkillItemController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -63,5 +65,22 @@ Route::prefix('v1')->group(function () {
         Route::post('/', [ PostController::class, 'store' ]);
         Route::post('/{id}', [ PostController::class, 'update' ]);
         Route::delete('/{id}', [ PostController::class, 'destroy' ]);
+    });
+
+    Route::prefix('skills')->middleware('throttle:skills')->group(function () {
+        Route::get('/groups', [ SkillGroupController::class, 'index' ]);
+        Route::get('/groups/{id}', [ SkillGroupController::class, 'show' ]);
+        Route::get('/items', [ SkillItemController::class, 'index' ]);
+        Route::get('/items/{id}', [ SkillItemController::class, 'show' ]);
+
+        Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+            Route::post('/groups', [ SkillGroupController::class, 'store' ]);
+            Route::put('/groups/{id}', [ SkillGroupController::class, 'update' ]);
+            Route::delete('/groups/{id}', [ SkillGroupController::class, 'destroy' ]);
+
+            Route::post('/items', [ SkillItemController::class, 'store' ]);
+            Route::post('/items/{id}', [ SkillItemController::class, 'update' ]); // using POST for file upload updates
+            Route::delete('/items/{id}', [ SkillItemController::class, 'destroy' ]);
+        });
     });
 });
