@@ -26,16 +26,17 @@ Route::prefix('v1')->group(function () {
         
         Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
             Route::post('/', [ CategoryController::class, 'store' ]); // admin & author
-            Route::put('/{slug}', [ CategoryController::class, 'update' ]); // admin & author
-            Route::delete('/{slug}', [ CategoryController::class, 'destroy' ]); // admin & author
+            Route::put('/{id}', [ CategoryController::class, 'update' ]); // admin & author
+            Route::delete('/{id}', [ CategoryController::class, 'destroy' ]); // admin & author
         });
     });
 
     Route::prefix('users')->middleware(['throttle:users', 'auth:sanctum', 'role:admin'])->group(function () {
-        Route::get('/{username}', [ UserController::class, 'show' ]); // admin
+        Route::post('/', [ UserController::class, 'store' ]); // admin
         Route::get('/', [ UserController::class, 'index' ]); // admin
-        Route::put('/{username}', [ UserController::class, 'update' ]); // admin
-        Route::delete('/{username}', [ UserController::class, 'destroy' ]); // admin
+        Route::get('/{id}', [ UserController::class, 'show' ]); // admin
+        Route::put('/{id}', [ UserController::class, 'update' ]); // admin
+        Route::delete('/{id}', [ UserController::class, 'destroy' ]); // admin
     });
 
     Route::prefix('comments')->middleware('throttle:comments')->group(function () {
