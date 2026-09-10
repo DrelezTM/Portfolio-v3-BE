@@ -11,6 +11,7 @@ use App\Http\Controllers\Tag\TagController;
 use App\Http\Controllers\Technology\TechnologyController;
 use App\Http\Controllers\Project\ProjectController;
 use App\Http\Controllers\Journey\JourneyController;
+use App\Http\Controllers\Certificate\CertificateController;
 use App\Http\Controllers\Comment\CommentController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\Skill\SkillGroupController;
@@ -76,6 +77,17 @@ Route::prefix('v1')->group(function () {
             Route::post('/', [ JourneyController::class, 'store' ]); // admin & author
             Route::put('/{id}', [ JourneyController::class, 'update' ]); // admin & author
             Route::delete('/{id}', [ JourneyController::class, 'destroy' ]); // admin & author
+        });
+    });
+
+    Route::prefix('certificates')->middleware('throttle:certificates')->group(function () {
+        Route::get('/', [ CertificateController::class, 'index' ]); // all
+        Route::get('/{id}', [ CertificateController::class, 'show' ]); // all
+        
+        Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
+            Route::post('/', [ CertificateController::class, 'store' ]); // admin & author
+            Route::put('/{id}', [ CertificateController::class, 'update' ]); // admin & author
+            Route::delete('/{id}', [ CertificateController::class, 'destroy' ]); // admin & author
         });
     });
 
