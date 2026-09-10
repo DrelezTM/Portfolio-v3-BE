@@ -14,4 +14,9 @@ class Technology extends Model
         'slug',
         'description',
     ];
+
+    public function projects()
+    {
+        return $this->belongsToMany(Project::class, 'project_technology');
+    }
 }

@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Category\CategoryController;
 use App\Http\Controllers\Tag\TagController;
 use App\Http\Controllers\Technology\TechnologyController;
+use App\Http\Controllers\Project\ProjectController;
 use App\Http\Controllers\Comment\CommentController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\Skill\SkillGroupController;
@@ -52,6 +53,17 @@ Route::prefix('v1')->group(function () {
             Route::post('/', [ TechnologyController::class, 'store' ]); // admin & author
             Route::put('/{id}', [ TechnologyController::class, 'update' ]); // admin & author
             Route::delete('/{id}', [ TechnologyController::class, 'destroy' ]); // admin & author
+        });
+    });
+
+    Route::prefix('projects')->middleware('throttle:projects')->group(function () {
+        Route::get('/', [ ProjectController::class, 'index' ]); // all
+        Route::get('/{id}', [ ProjectController::class, 'show' ]); // all
+        
+        Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
+            Route::post('/', [ ProjectController::class, 'store' ]); // admin & author
+            Route::post('/{id}', [ ProjectController::class, 'update' ]); // POST for update to support multipart/form-data image upload
+            Route::delete('/{id}', [ ProjectController::class, 'destroy' ]); // admin & author
         });
     });
 
