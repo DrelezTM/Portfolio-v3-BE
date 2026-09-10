@@ -14,5 +14,10 @@ class Tag extends Model
         'slug',
         'description',
     ];
+
+    public function journeys()
+    {
+        return $this->belongsToMany(Journey::class, 'journey_tag');
+    }
 }
 

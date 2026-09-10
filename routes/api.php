@@ -10,6 +10,7 @@ use App\Http\Controllers\Category\CategoryController;
 use App\Http\Controllers\Tag\TagController;
 use App\Http\Controllers\Technology\TechnologyController;
 use App\Http\Controllers\Project\ProjectController;
+use App\Http\Controllers\Journey\JourneyController;
 use App\Http\Controllers\Comment\CommentController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\Skill\SkillGroupController;
@@ -64,6 +65,17 @@ Route::prefix('v1')->group(function () {
             Route::post('/', [ ProjectController::class, 'store' ]); // admin & author
             Route::post('/{id}', [ ProjectController::class, 'update' ]); // POST for update to support multipart/form-data image upload
             Route::delete('/{id}', [ ProjectController::class, 'destroy' ]); // admin & author
+        });
+    });
+
+    Route::prefix('journeys')->middleware('throttle:journeys')->group(function () {
+        Route::get('/', [ JourneyController::class, 'index' ]); // all
+        Route::get('/{id}', [ JourneyController::class, 'show' ]); // all
+        
+        Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
+            Route::post('/', [ JourneyController::class, 'store' ]); // admin & author
+            Route::put('/{id}', [ JourneyController::class, 'update' ]); // admin & author
+            Route::delete('/{id}', [ JourneyController::class, 'destroy' ]); // admin & author
         });
     });
 
