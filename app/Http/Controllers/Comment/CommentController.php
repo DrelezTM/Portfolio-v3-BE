@@ -13,9 +13,25 @@ class CommentController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $comments = Comment::with(['article:id,title,slug'])->get();
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+            'limit'  => 'nullable|integer|min:1|max:50',
+        ]);
+
+        $limit = $request->limit ?? 10;
+        $search = $request->search;
+
+        $query = Comment::with(['article:id,title,slug'])->latest();
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")->orWhere('message', 'like', "%{$search}%");
+            });
+        }
+
+        $comments = $query->paginate($limit);
         return response()->json([
             'message' => 'Get all comments success',
             'comments' => $comments

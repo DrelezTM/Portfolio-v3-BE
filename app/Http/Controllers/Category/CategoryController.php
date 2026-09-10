@@ -14,12 +14,26 @@ class CategoryController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $categories = Category::with([
-            'articles:id,user_id,category_id,title,slug,status,created_at',
-            'articles.user:id,username,fullname,role'
-        ])->get();
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+            'limit'  => 'nullable|integer|min:1|max:50',
+        ]);
+
+        $limit = $request->limit ?? 10;
+        $search = $request->search;
+
+        $query = Category::with([ 'articles:id,user_id,category_id,title,slug,status,created_at', 'articles.user:id,username,fullname,role' ])->latest();
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        $categories = $query->paginate($limit);
+
         return response()->json([
             'message' => 'Get all categories success',
             'categories' => $categories
@@ -79,9 +93,9 @@ class CategoryController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $slug)
+    public function update(Request $request, string $id)
     {
-        $category = Category::where('slug', $slug)->first();
+        $category = Category::where('id', $id)->first();
         if (!$category) return response()->json([
             'message' => 'Category not found'
         ], 404);
@@ -114,9 +128,9 @@ class CategoryController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $slug)
+    public function destroy(string $id)
     {
-        $category = Category::where('slug', $slug)->first();
+        $category = Category::where('id', $id)->first();
         if (!$category) return response()->json([
             'message' => 'Category not found'
         ], 404);
