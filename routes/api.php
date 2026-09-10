@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Category\CategoryController;
+use App\Http\Controllers\Tag\TagController;
 use App\Http\Controllers\Comment\CommentController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\Skill\SkillGroupController;
@@ -28,6 +29,17 @@ Route::prefix('v1')->group(function () {
             Route::post('/', [ CategoryController::class, 'store' ]); // admin & author
             Route::put('/{id}', [ CategoryController::class, 'update' ]); // admin & author
             Route::delete('/{id}', [ CategoryController::class, 'destroy' ]); // admin & author
+        });
+    });
+
+    Route::prefix('tags')->middleware('throttle:tags')->group(function () {
+        Route::get('/', [ TagController::class, 'index' ]); // all
+        Route::get('/{slug}', [ TagController::class, 'show' ]); // all
+        
+        Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
+            Route::post('/', [ TagController::class, 'store' ]); // admin & author
+            Route::put('/{id}', [ TagController::class, 'update' ]); // admin & author
+            Route::delete('/{id}', [ TagController::class, 'destroy' ]); // admin & author
         });
     });
 
