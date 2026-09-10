@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Category\CategoryController;
 use App\Http\Controllers\Tag\TagController;
+use App\Http\Controllers\Technology\TechnologyController;
 use App\Http\Controllers\Comment\CommentController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\Skill\SkillGroupController;
@@ -40,6 +41,17 @@ Route::prefix('v1')->group(function () {
             Route::post('/', [ TagController::class, 'store' ]); // admin & author
             Route::put('/{id}', [ TagController::class, 'update' ]); // admin & author
             Route::delete('/{id}', [ TagController::class, 'destroy' ]); // admin & author
+        });
+    });
+
+    Route::prefix('technologies')->middleware('throttle:technologies')->group(function () {
+        Route::get('/', [ TechnologyController::class, 'index' ]); // all
+        Route::get('/{slug}', [ TechnologyController::class, 'show' ]); // all
+        
+        Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
+            Route::post('/', [ TechnologyController::class, 'store' ]); // admin & author
+            Route::put('/{id}', [ TechnologyController::class, 'update' ]); // admin & author
+            Route::delete('/{id}', [ TechnologyController::class, 'destroy' ]); // admin & author
         });
     });
 
