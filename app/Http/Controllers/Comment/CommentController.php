@@ -90,7 +90,7 @@ class CommentController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'Comment approval status updated successfully',
+            'message' => 'Update comment approval status success',
             'comment' => $comment->fresh()
         ], 200);
     }

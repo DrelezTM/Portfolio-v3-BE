@@ -51,12 +51,18 @@ class TechnologyController extends Controller
             'description' => 'nullable|string'
         ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
         $slug = Str::slug($validate['slug'], '-');
 
         $technology = Technology::where('slug', $slug)->first();
         if ($technology) return response()->json([
-            'message' => 'The slug has already been taken.'
+            'message' => 'Invalid field',
+            'errors'  => ['slug' => ['The slug has already been taken.']]
         ], 422);
 
         $createTechnology = Technology::create([
@@ -107,8 +113,18 @@ class TechnologyController extends Controller
             'description' => 'nullable|string'
         ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
         $slug = Str::slug($validate['slug'], '-');
+
+        if (Technology::where('slug', $slug)->where('id', '!=', $technology->id)->exists()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => ['slug' => ['The slug has already been taken.']]
+        ], 422);
 
         $technology->update([
             'name' => $validate['name'],

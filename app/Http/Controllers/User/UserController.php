@@ -104,6 +104,11 @@ class UserController extends Controller
             'role' => 'required|in:admin,author'
         ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
 
         $user->update([
@@ -155,6 +160,7 @@ class UserController extends Controller
         return response()->json([
             'message' => 'Create user success',
             'user' => [
+                'id' => $user->id,
                 'fullname' => $user->fullname,
                 'username' => $user->username,
                 'email' => $user->email,

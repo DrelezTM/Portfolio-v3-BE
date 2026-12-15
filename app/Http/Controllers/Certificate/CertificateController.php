@@ -51,6 +51,11 @@ class CertificateController extends Controller
             'date' => 'required|date'
         ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
 
         $certificate = Certificate::create([
@@ -101,6 +106,11 @@ class CertificateController extends Controller
             'date' => 'required|date'
         ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
 
         $certificate->update([
@@ -113,7 +123,7 @@ class CertificateController extends Controller
 
         return response()->json([
             'message' => 'Update certificate success',
-            'certificate' => $certificate
+            'certificate' => $certificate->fresh()
         ], 200);
     }
 

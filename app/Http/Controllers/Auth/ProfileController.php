@@ -20,8 +20,8 @@ class ProfileController extends Controller
             'articles.category:id,name,slug'
         ])->where('id', Auth::id())->first();
         if (!$user) return response()->json([
-            'message' => 'Forbidden'
-        ], 403);
+            'message' => 'Unauthenticated'
+        ], 401);
 
         return response()->json([
             'message' => 'Get user success',
@@ -55,8 +55,8 @@ class ProfileController extends Controller
     {
         $user = User::where('id', Auth::id())->first();
         if (!$user) return response()->json([
-            'message' => 'Forbidden'
-        ], 403);
+            'message' => 'Unauthenticated'
+        ], 401);
 
         $validator = Validator::make($request->all(), [
             'fullname' => 'required|string|max:255',
@@ -66,6 +66,11 @@ class ProfileController extends Controller
                 Rule::unique('users', 'email')->ignore($user->id)
             ]
         ]);
+
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
 
         $validate = $validator->validate();
 
@@ -87,8 +92,8 @@ class ProfileController extends Controller
     {
         $user = User::where('id', Auth::id())->first();
         if (!$user) return response()->json([
-            'message' => 'Forbidden'
-        ], 403);
+            'message' => 'Unauthenticated'
+        ], 401);
 
         $user->delete();
 

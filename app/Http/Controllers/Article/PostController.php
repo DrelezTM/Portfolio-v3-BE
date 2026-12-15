@@ -67,22 +67,24 @@ class PostController extends Controller
         ], 422);
 
         $validate = $validator->validate();
+        $slug = Str::slug($validate['slug'], '-');
+
+        if (Article::where('slug', $slug)->exists()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => ['slug' => ['The slug has already been taken.']]
+        ], 422);
+
         $thumbnailPath = null;
 
         if ($request->hasFile('thumbnail')) {
             $thumbnailPath = $request->file('thumbnail')->store('thumbnail', 'public');
         }
 
-        $article = Article::where('slug', $validate['slug'])->first();
-        if ($article) return response()->json([
-            'message' => 'The slug has already been taken.'
-        ], 422);
-
         $createArticle = Article::create([
             'user_id' => Auth::id(),
             'category_id' => $validate['category_id'] ?? null,
             'title' => $validate['title'],
-            'slug' => $validate['slug'] ?? null,
+            'slug' => $slug,
             'thumbnail' => $thumbnailPath,
             'description' => $validate['description'] ?? null,
             'content' => Purify::clean($validate['content']),
@@ -133,6 +135,11 @@ class PostController extends Controller
         $validate = $validator->validate();
         $thumbnailPath = $article->thumbnail;
         $slug = Str::slug($validate['slug'], '-');
+
+        if (Article::where('slug', $slug)->where('id', '!=', $article->id)->exists()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => ['slug' => ['The slug has already been taken.']]
+        ], 422);
 
         if ($request->hasFile('thumbnail')) {
             if ($article->thumbnail && Storage::disk('public')->exists($article->thumbnail)) {

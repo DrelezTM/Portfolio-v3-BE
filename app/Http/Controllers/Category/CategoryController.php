@@ -51,12 +51,18 @@ class CategoryController extends Controller
             'description' => 'nullable|string'
         ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
         $slug = Str::slug($validate['slug'], '-');
 
         $category = Category::where('slug', $slug)->first();
         if ($category) return response()->json([
-            'message' => 'The slug has already been taken.'
+            'message' => 'Invalid field',
+            'errors'  => ['slug' => ['The slug has already been taken.']]
         ], 422);
 
         $createCategory = Category::create([
@@ -110,8 +116,18 @@ class CategoryController extends Controller
             'description' => 'nullable|string'
         ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
         $slug = Str::slug($validate['slug'], '-');
+
+        if (Category::where('slug', $slug)->where('id', '!=', $category->id)->exists()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => ['slug' => ['The slug has already been taken.']]
+        ], 422);
 
         $category->update([
             'name' => $validate['name'],

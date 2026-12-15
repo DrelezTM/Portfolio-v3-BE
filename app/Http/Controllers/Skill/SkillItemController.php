@@ -40,7 +40,7 @@ class SkillItemController extends Controller
         $validator = Validator::make($request->all(), [
             'skill_group_id' => 'required|exists:skill_groups,id',
             'name' => 'required|string|max:255',
-            'icon' => 'required|file|mimes:svg,svg+xml|max:2048'
+            'icon' => 'required|file|mimes:svg|max:2048'
         ]);
 
         if ($validator->fails()) return response()->json([
@@ -69,7 +69,7 @@ class SkillItemController extends Controller
 
     public function show($id)
     {
-        $items = SkillItem::with('items')->where('id', $id)->first();
+        $items = SkillItem::with('group')->where('id', $id)->first();
         if (!$items) return response()->json([
             'message' => 'Skill item not found'
         ], 404);
@@ -85,7 +85,7 @@ class SkillItemController extends Controller
         $validator = Validator::make($request->all(), [
             'skill_group_id' => 'sometimes|required|exists:skill_groups,id',
             'name' => 'sometimes|required|string|max:255',
-            'icon' => 'sometimes|nullable|file|mimes:svg,svg+xml|max:2048',
+            'icon' => 'sometimes|nullable|file|mimes:svg|max:2048',
         ]);
 
         if ($validator->fails()) {
@@ -95,7 +95,10 @@ class SkillItemController extends Controller
             ], 422);
         }
 
-        $item = SkillItem::findOrFail($id);
+        $item = SkillItem::find($id);
+        if (!$item) return response()->json([
+            'message' => 'Skill item not found'
+        ], 404);
 
         $data = $request->only([ 'skill_group_id', 'name', ]);
 
@@ -132,6 +135,8 @@ class SkillItemController extends Controller
 
         $item->delete();
 
-        return response()->json(['message' => 'Skill item deleted successfully']);
+        return response()->json([
+            'message' => 'Delete skill item success'
+        ], 200);
     }
 }

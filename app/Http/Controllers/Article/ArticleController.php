@@ -48,10 +48,11 @@ class ArticleController extends Controller
             'category',
             'user:id,username,fullname,role'
         ])->first();
-        $latestArticles = Article::where('status', 'published')->with(['user:id,username,fullname,role'])->orderByDesc('created_at')->take(3)->get(['id', 'user_id', 'title', 'slug', 'created_at', 'updated_at']);
         if (!$article) return response()->json([
             'message' => 'Article not found'
         ], 404);
+
+        $latestArticles = Article::where('status', 'published')->with(['user:id,username,fullname,role'])->orderByDesc('created_at')->take(3)->get(['id', 'user_id', 'title', 'slug', 'created_at', 'updated_at']);
 
         Visitor::create([
             'article_id' => $article->id,

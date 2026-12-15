@@ -51,12 +51,18 @@ class TagController extends Controller
             'description' => 'nullable|string'
         ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
         $slug = Str::slug($validate['slug'], '-');
 
         $tag = Tag::where('slug', $slug)->first();
         if ($tag) return response()->json([
-            'message' => 'The slug has already been taken.'
+            'message' => 'Invalid field',
+            'errors'  => ['slug' => ['The slug has already been taken.']]
         ], 422);
 
         $createTag = Tag::create([
@@ -107,8 +113,18 @@ class TagController extends Controller
             'description' => 'nullable|string'
         ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
         $slug = Str::slug($validate['slug'], '-');
+
+        if (Tag::where('slug', $slug)->where('id', '!=', $tag->id)->exists()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => ['slug' => ['The slug has already been taken.']]
+        ], 422);
 
         $tag->update([
             'name' => $validate['name'],

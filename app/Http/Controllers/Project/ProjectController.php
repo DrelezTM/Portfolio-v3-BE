@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Project;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class ProjectController extends Controller
@@ -57,6 +58,11 @@ class ProjectController extends Controller
         // Wait, if it's an image upload, it should be handled differently. Let's make it string for now or check how other controllers do it.
         // The user wrote: "thumbnail (image, nullable)" -> this probably means a file upload.
         // Let's implement basic file upload logic if it's a file, otherwise assume it's a string.
+
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
 
         $validate = $validator->validate();
 
@@ -121,10 +127,19 @@ class ProjectController extends Controller
             'technology_ids.*' => 'exists:technologies,id'
         ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
 
         $thumbnailPath = $project->thumbnail;
         if ($request->hasFile('thumbnail')) {
+            if ($project->thumbnail && Storage::disk('public')->exists($project->thumbnail)) {
+                Storage::disk('public')->delete($project->thumbnail);
+            }
+
             $thumbnailPath = $request->file('thumbnail')->store('projects', 'public');
         }
 
@@ -156,6 +171,10 @@ class ProjectController extends Controller
         if (!$project) return response()->json([
             'message' => 'Project not found'
         ], 404);
+
+        if ($project->thumbnail && Storage::disk('public')->exists($project->thumbnail)) {
+            Storage::disk('public')->delete($project->thumbnail);
+        }
 
         $project->delete();
 

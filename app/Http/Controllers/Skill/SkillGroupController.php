@@ -29,7 +29,7 @@ class SkillGroupController extends Controller
 
         $groups = $query->paginate($limit);
         return response()->json([
-            'message' => 'Get all skill group success',
+            'message' => 'Get all skill groups success',
             'skills' => $groups
         ], 200);
     }
@@ -46,10 +46,6 @@ class SkillGroupController extends Controller
         ], 422);
 
         $validate = $validator->validate();
-
-        if (!SkillGroup::whereKey($validate['article_id'])->exists()) return response()->json([
-            'message' => 'Skill group not found'
-        ], 404);
 
         $createGroup = SkillGroup::create([ 'name' => $validate['name'] ]);
 
@@ -81,6 +77,11 @@ class SkillGroupController extends Controller
 
         $validator = Validator::make($request->all(), [ 'name' => 'required|string' ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
 
         $groups->update([ 'name' => $validate['name'] ]);
@@ -101,7 +102,7 @@ class SkillGroupController extends Controller
         $group->delete();
 
         return response()->json([
-            'message' => 'Skill group deleted successfully'
+            'message' => 'Delete skill group success'
         ], 200);
     }
 }

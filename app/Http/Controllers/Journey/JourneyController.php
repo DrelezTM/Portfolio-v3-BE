@@ -54,6 +54,11 @@ class JourneyController extends Controller
             'tag_ids.*' => 'exists:tags,id'
         ]);
 
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
         $validate = $validator->validate();
 
         $journey = Journey::create([
@@ -115,6 +120,11 @@ class JourneyController extends Controller
             'tag_ids' => 'nullable|array',
             'tag_ids.*' => 'exists:tags,id'
         ]);
+
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
 
         $validate = $validator->validate();
 
