@@ -189,4 +189,27 @@ class PostController extends Controller
             'message' => 'Delete article success'
         ], 200);
     }
+
+    /**
+     * Upload an inline image for article rich text content.
+     */
+    public function uploadImage(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'image' => 'required|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
+        ]);
+
+        if ($validator->fails()) return response()->json([
+            'message' => 'Invalid field',
+            'errors'  => $validator->errors()
+        ], 422);
+
+        $path = $request->file('image')->store('articles/content', 'public');
+
+        return response()->json([
+            'message' => 'Upload image success',
+            'path' => $path,
+            'url' => asset('storage/' . $path),
+        ], 201);
+    }
 }
