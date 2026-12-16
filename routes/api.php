@@ -39,10 +39,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/', [ TagController::class, 'index' ]); // all
         Route::get('/{slug}', [ TagController::class, 'show' ]); // all
         
-        Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
-            Route::post('/', [ TagController::class, 'store' ]); // admin
-            Route::put('/{id}', [ TagController::class, 'update' ]); // admin
-            Route::delete('/{id}', [ TagController::class, 'destroy' ]); // admin
+        Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
+            Route::post('/', [ TagController::class, 'store' ]); // admin & author
+            Route::put('/{id}', [ TagController::class, 'update' ]); // admin & author
+            Route::delete('/{id}', [ TagController::class, 'destroy' ]); // admin & author
         });
     });
 
