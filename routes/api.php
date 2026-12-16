@@ -40,10 +40,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/', [ TagController::class, 'index' ]); // all
         Route::get('/{slug}', [ TagController::class, 'show' ]); // all
         
-        Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
-            Route::post('/', [ TagController::class, 'store' ]); // admin & author
-            Route::put('/{id}', [ TagController::class, 'update' ]); // admin & author
-            Route::delete('/{id}', [ TagController::class, 'destroy' ]); // admin & author
+        Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+            Route::post('/', [ TagController::class, 'store' ]); // admin
+            Route::put('/{id}', [ TagController::class, 'update' ]); // admin
+            Route::delete('/{id}', [ TagController::class, 'destroy' ]); // admin
         });
     });
 
@@ -51,10 +51,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/', [ TechnologyController::class, 'index' ]); // all
         Route::get('/{slug}', [ TechnologyController::class, 'show' ]); // all
         
-        Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
-            Route::post('/', [ TechnologyController::class, 'store' ]); // admin & author
-            Route::put('/{id}', [ TechnologyController::class, 'update' ]); // admin & author
-            Route::delete('/{id}', [ TechnologyController::class, 'destroy' ]); // admin & author
+        Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+            Route::post('/', [ TechnologyController::class, 'store' ]); // admin
+            Route::put('/{id}', [ TechnologyController::class, 'update' ]); // admin
+            Route::delete('/{id}', [ TechnologyController::class, 'destroy' ]); // admin
         });
     });
 
@@ -62,10 +62,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/', [ ProjectController::class, 'index' ]); // all
         Route::get('/{id}', [ ProjectController::class, 'show' ]); // all
         
-        Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
-            Route::post('/', [ ProjectController::class, 'store' ]); // admin & author
+        Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+            Route::post('/', [ ProjectController::class, 'store' ]); // admin
             Route::post('/{id}', [ ProjectController::class, 'update' ]); // POST for update to support multipart/form-data image upload
-            Route::delete('/{id}', [ ProjectController::class, 'destroy' ]); // admin & author
+            Route::delete('/{id}', [ ProjectController::class, 'destroy' ]); // admin
         });
     });
 
@@ -73,10 +73,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/', [ JourneyController::class, 'index' ]); // all
         Route::get('/{id}', [ JourneyController::class, 'show' ]); // all
         
-        Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
-            Route::post('/', [ JourneyController::class, 'store' ]); // admin & author
-            Route::put('/{id}', [ JourneyController::class, 'update' ]); // admin & author
-            Route::delete('/{id}', [ JourneyController::class, 'destroy' ]); // admin & author
+        Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+            Route::post('/', [ JourneyController::class, 'store' ]); // admin
+            Route::put('/{id}', [ JourneyController::class, 'update' ]); // admin
+            Route::delete('/{id}', [ JourneyController::class, 'destroy' ]); // admin
         });
     });
 
@@ -84,10 +84,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/', [ CertificateController::class, 'index' ]); // all
         Route::get('/{id}', [ CertificateController::class, 'show' ]); // all
         
-        Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
-            Route::post('/', [ CertificateController::class, 'store' ]); // admin & author
-            Route::put('/{id}', [ CertificateController::class, 'update' ]); // admin & author
-            Route::delete('/{id}', [ CertificateController::class, 'destroy' ]); // admin & author
+        Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+            Route::post('/', [ CertificateController::class, 'store' ]); // admin
+            Route::put('/{id}', [ CertificateController::class, 'update' ]); // admin
+            Route::delete('/{id}', [ CertificateController::class, 'destroy' ]); // admin
         });
     });
 
