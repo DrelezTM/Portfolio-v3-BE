@@ -18,7 +18,6 @@ class DatabaseSeeder extends Seeder
             SuperAdminSeeder::class,
             CategorySeeder::class,
             TagSeeder::class,
-            TechnologySeeder::class,
             SkillSeeder::class,
             ProjectSeeder::class,
             JourneySeeder::class,

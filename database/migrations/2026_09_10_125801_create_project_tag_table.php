@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('project_technology', function (Blueprint $table) {
+        Schema::create('project_tag', function (Blueprint $table) {
             $table->foreignId('project_id')->constrained()->onDelete('cascade');
-            $table->foreignId('technology_id')->constrained()->onDelete('cascade');
-            $table->primary(['project_id', 'technology_id']);
+            $table->foreignId('tag_id')->constrained()->onDelete('cascade');
+            $table->primary(['project_id', 'tag_id']);
         });
     }
 
@@ -23,6 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('project_technology');
+        Schema::dropIfExists('project_tag');
     }
 };

@@ -19,5 +19,10 @@ class Tag extends Model
     {
         return $this->belongsToMany(Journey::class, 'journey_tag');
     }
+
+    public function projects()
+    {
+        return $this->belongsToMany(Project::class, 'project_tag');
+    }
 }
 

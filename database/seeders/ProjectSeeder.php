@@ -3,14 +3,14 @@
 namespace Database\Seeders;
 
 use App\Models\Project;
-use App\Models\Technology;
+use App\Models\Tag;
 use Illuminate\Database\Seeder;
 
 class ProjectSeeder extends Seeder
 {
     public function run(): void
     {
-        $techIds = Technology::pluck('id', 'slug');
+        $tagIds = Tag::pluck('id', 'slug');
 
         $projects = [
             [
@@ -20,7 +20,7 @@ class ProjectSeeder extends Seeder
                 'github' => 'https://github.com/example/taskflow-api',
                 'github2' => 'https://github.com/example/taskflow-web',
                 'url' => 'https://taskflow-demo.example.com',
-                'technologies' => ['laravel', 'reactjs', 'tailwindcss', 'mysql'],
+                'tags' => ['laravel', 'reactjs', 'tailwindcss', 'mysql'],
             ],
             [
                 'name' => 'KasirKu POS',
@@ -29,7 +29,7 @@ class ProjectSeeder extends Seeder
                 'github' => 'https://github.com/example/kasirku-pos',
                 'github2' => null,
                 'url' => 'https://kasirku-demo.example.com',
-                'technologies' => ['laravel', 'tailwindcss', 'mysql'],
+                'tags' => ['laravel', 'tailwindcss', 'mysql'],
             ],
             [
                 'name' => 'PulseMetrics Monitor',
@@ -38,7 +38,7 @@ class ProjectSeeder extends Seeder
                 'github' => 'https://github.com/example/pulsemetrics',
                 'github2' => null,
                 'url' => null,
-                'technologies' => ['expressjs', 'reactjs', 'postgresql'],
+                'tags' => ['expressjs', 'reactjs', 'postgresql'],
             ],
         ];
 
@@ -54,13 +54,13 @@ class ProjectSeeder extends Seeder
                 ],
             );
 
-            $ids = collect($data['technologies'])
-                ->map(fn (string $slug) => $techIds[$slug] ?? null)
+            $ids = collect($data['tags'])
+                ->map(fn (string $slug) => $tagIds[$slug] ?? null)
                 ->filter()
                 ->values()
                 ->all();
 
-            $project->technologies()->sync($ids);
+            $project->tags()->sync($ids);
         }
     }
 }

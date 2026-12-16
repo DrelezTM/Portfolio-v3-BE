@@ -18,8 +18,8 @@ class Project extends Model
         'url',
     ];
 
-    public function technologies()
+    public function tags()
     {
-        return $this->belongsToMany(Technology::class, 'project_technology');
+        return $this->belongsToMany(Tag::class, 'project_tag');
     }
 }

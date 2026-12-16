@@ -23,7 +23,7 @@ class ProjectController extends Controller
         $limit = $request->limit ?? 10;
         $search = $request->search;
 
-        $query = Project::with('technologies')->latest();
+        $query = Project::with('tags')->latest();
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -51,8 +51,8 @@ class ProjectController extends Controller
             'github' => 'nullable|url',
             'github2' => 'nullable|url',
             'url' => 'nullable|url',
-            'technology_ids' => 'nullable|array',
-            'technology_ids.*' => 'exists:technologies,id'
+            'tag_ids' => 'nullable|array',
+            'tag_ids.*' => 'exists:tags,id'
         ]);
 
         // Wait, if it's an image upload, it should be handled differently. Let's make it string for now or check how other controllers do it.
@@ -80,13 +80,13 @@ class ProjectController extends Controller
             'url' => $validate['url'] ?? null,
         ]);
 
-        if (isset($validate['technology_ids'])) {
-            $project->technologies()->sync($validate['technology_ids']);
+        if (isset($validate['tag_ids'])) {
+            $project->tags()->sync($validate['tag_ids']);
         }
 
         return response()->json([
             'message' => 'Create project success',
-            'project' => $project->load('technologies')
+            'project' => $project->load('tags')
         ], 201);
     }
 
@@ -95,7 +95,7 @@ class ProjectController extends Controller
      */
     public function show(string $id)
     {
-        $project = Project::with('technologies')->where('id', $id)->first();
+        $project = Project::with('tags')->where('id', $id)->first();
         if (!$project) return response()->json([
             'message' => 'Project not found'
         ], 404);
@@ -123,8 +123,8 @@ class ProjectController extends Controller
             'github' => 'nullable|url',
             'github2' => 'nullable|url',
             'url' => 'nullable|url',
-            'technology_ids' => 'nullable|array',
-            'technology_ids.*' => 'exists:technologies,id'
+            'tag_ids' => 'nullable|array',
+            'tag_ids.*' => 'exists:tags,id'
         ]);
 
         if ($validator->fails()) return response()->json([
@@ -152,13 +152,13 @@ class ProjectController extends Controller
             'url' => $validate['url'] ?? null,
         ]);
 
-        if (isset($validate['technology_ids'])) {
-            $project->technologies()->sync($validate['technology_ids']);
+        if (isset($validate['tag_ids'])) {
+            $project->tags()->sync($validate['tag_ids']);
         }
 
         return response()->json([
             'message' => 'Update project success',
-            'project' => $project->load('technologies')
+            'project' => $project->load('tags')
         ], 200);
     }
 
