@@ -16,6 +16,15 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             SuperAdminSeeder::class,
+            CategorySeeder::class,
+            TagSeeder::class,
+            TechnologySeeder::class,
+            SkillSeeder::class,
+            ProjectSeeder::class,
+            JourneySeeder::class,
+            CertificateSeeder::class,
+            ArticleSeeder::class,
+            CommentSeeder::class,
         ]);
     }
 }
