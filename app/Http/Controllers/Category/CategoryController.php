@@ -83,7 +83,10 @@ class CategoryController extends Controller
     public function show(string $slug)
     {
         $category = Category::with([
-            'articles:id,user_id,category_id,title,slug,status,created_at',
+            'articles' => fn($q) => $q
+                ->where('status', 'published')
+                ->latest()
+                ->select(['id', 'user_id', 'category_id', 'title', 'slug', 'thumbnail', 'description', 'status', 'created_at']),
             'articles.user:id,username,fullname,role'
         ])->where('slug', $slug)->first();
         if (!$category) return response()->json([

@@ -24,7 +24,7 @@ class TagController extends Controller
         $limit = $request->limit ?? 10;
         $search = $request->search;
 
-        $query = Tag::latest();
+        $query = Tag::withCount(['projects', 'journeys'])->latest();
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -82,7 +82,10 @@ class TagController extends Controller
      */
     public function show(string $slug)
     {
-        $tag = Tag::where('slug', $slug)->first();
+        $tag = Tag::with([
+            'projects' => fn($q) => $q->with('tags')->latest(),
+            'journeys' => fn($q) => $q->with('tags')->orderBy('start_date', 'desc'),
+        ])->where('slug', $slug)->first();
         if (!$tag) return response()->json([
             'message' => 'Tag not found'
         ], 404);
