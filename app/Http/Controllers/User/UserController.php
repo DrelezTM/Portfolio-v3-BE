@@ -111,11 +111,11 @@ class UserController extends Controller
 
         $validate = $validator->validate();
 
-        $user->update([
+        $user->forceFill([
             'fullname' => $validate['fullname'],
             'email' => $validate['email'],
-            'role' => $validate['role']
-        ]);
+            'role' => $validate['role'],
+        ])->save();
 
         return response()->json([
             'message' => 'Update user success',
@@ -149,13 +149,15 @@ class UserController extends Controller
         ], 422);
 
         $validate = $validator->validate();
-        $user = User::create([
+        $user = new User();
+        $user->forceFill([
             'fullname' => $validate['fullname'],
             'username' => $validate['username'],
             'email' => $validate['email'],
             'password' => Hash::make($validate['password']),
-            'role' => $validate['role']
+            'role' => $validate['role'],
         ]);
+        $user->save();
 
         return response()->json([
             'message' => 'Create user success',

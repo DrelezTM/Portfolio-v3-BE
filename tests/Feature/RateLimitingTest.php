@@ -54,4 +54,34 @@ class RateLimitingTest extends TestCase
         $limiter = RateLimiter::limiter('posts');
         $this->assertNotNull($limiter);
     }
+
+    public function test_tags_rate_limiter_is_configured_correctly(): void
+    {
+        $limiter = RateLimiter::limiter('tags');
+        $this->assertNotNull($limiter);
+    }
+
+    public function test_projects_rate_limiter_is_configured_correctly(): void
+    {
+        $limiter = RateLimiter::limiter('projects');
+        $this->assertNotNull($limiter);
+    }
+
+    public function test_journeys_rate_limiter_is_configured_correctly(): void
+    {
+        $limiter = RateLimiter::limiter('journeys');
+        $this->assertNotNull($limiter);
+    }
+
+    public function test_certificates_rate_limiter_is_configured_correctly(): void
+    {
+        $limiter = RateLimiter::limiter('certificates');
+        $this->assertNotNull($limiter);
+    }
+
+    public function test_skills_rate_limiter_is_configured_correctly(): void
+    {
+        $limiter = RateLimiter::limiter('skills');
+        $this->assertNotNull($limiter);
+    }
 }
