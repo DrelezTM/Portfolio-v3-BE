@@ -52,7 +52,11 @@ class ArticleController extends Controller
             'message' => 'Article not found'
         ], 404);
 
-        $latestArticles = Article::where('status', 'published')->with(['user:id,username,fullname,role'])->orderByDesc('created_at')->take(3)->get(['id', 'user_id', 'title', 'slug', 'created_at', 'updated_at']);
+        $latestArticles = Article::where('status', 'published')
+            ->with(['user:id,username,fullname,role', 'category:id,name,slug'])
+            ->orderByDesc('created_at')
+            ->take(3)
+            ->get(['id', 'user_id', 'category_id', 'title', 'slug', 'thumbnail', 'description', 'created_at', 'updated_at']);
 
         Visitor::create([
             'article_id' => $article->id,
