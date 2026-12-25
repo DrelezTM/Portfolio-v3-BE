@@ -167,4 +167,25 @@ class CommentTest extends TestCase
             'article_id' => $draft->id,
         ])->assertStatus(404);
     }
+
+    public function test_store_rejects_oversized_fields(): void
+    {
+        $author = $this->createUser('author', 'cmt_max');
+        $article = Article::create([
+            'user_id' => $author->id,
+            'title' => 'Published Article',
+            'slug' => 'published-article-max',
+            'content' => '<p>Published content</p>',
+            'status' => 'published',
+        ]);
+
+        $this->postJson('/api/v1/comments', [
+            'name' => str_repeat('a', 256),
+            'email' => str_repeat('b', 250) . '@example.test',
+            'message' => str_repeat('c', 5001),
+            'article_id' => $article->id,
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['name', 'email', 'message']);
+    }
 }

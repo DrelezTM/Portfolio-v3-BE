@@ -67,9 +67,9 @@ class CommentController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string',
-            'email' => 'required|string|email',
-            'message' => 'required|string',
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255',
+            'message' => 'required|string|max:5000',
             'article_id' => 'required|integer'
         ]);
 
