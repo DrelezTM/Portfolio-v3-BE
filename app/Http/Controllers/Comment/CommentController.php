@@ -80,7 +80,7 @@ class CommentController extends Controller
 
         $validate = $validator->validate();
 
-        if (!Article::whereKey($validate['article_id'])->exists()) return response()->json([
+        if (!Article::whereKey($validate['article_id'])->where('status', 'published')->exists()) return response()->json([
             'message' => 'Article not found'
         ], 404);
 

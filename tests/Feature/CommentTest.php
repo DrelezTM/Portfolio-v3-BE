@@ -148,4 +148,23 @@ class CommentTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('comment.is_approved', true);
     }
+
+    public function test_store_rejects_draft_article(): void
+    {
+        $author = $this->createUser('author', 'cmt_draft');
+        $draft = Article::create([
+            'user_id' => $author->id,
+            'title' => 'Draft Article',
+            'slug' => 'draft-article',
+            'content' => '<p>Draft content</p>',
+            'status' => 'draft',
+        ]);
+
+        $this->postJson('/api/v1/comments', [
+            'name' => 'Visitor',
+            'email' => 'visitor@example.test',
+            'message' => 'Probing draft',
+            'article_id' => $draft->id,
+        ])->assertStatus(404);
+    }
 }
