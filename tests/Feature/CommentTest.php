@@ -102,4 +102,50 @@ class CommentTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('message', 'Delete comment success');
     }
+
+    public function test_author_cannot_view_or_moderate_other_authors_comments(): void
+    {
+        $owner = $this->createUser('author', 'cmt_owner');
+        $otherAuthor = $this->createUser('author', 'cmt_other');
+        $admin = $this->createUser('admin', 'cmt_admin');
+
+        $article = Article::create([
+            'user_id' => $owner->id,
+            'title' => 'Owner Article',
+            'slug' => 'owner-article',
+            'content' => '<p>Hello world</p>',
+        ]);
+        $comment = Comment::create([
+            'article_id' => $article->id,
+            'name' => 'Reader',
+            'email' => 'secret@example.test',
+            'message' => 'Owner comment',
+            'is_approved' => false,
+        ]);
+
+        // Another author cannot list, approve, or delete this comment
+        Sanctum::actingAs($otherAuthor);
+        $this->getJson('/api/v1/comments')
+            ->assertStatus(200)
+            ->assertJsonCount(0, 'comments.data');
+
+        $this->patchJson("/api/v1/comments/{$comment->id}/approve")
+            ->assertStatus(403);
+
+        $this->deleteJson("/api/v1/comments/{$comment->id}")
+            ->assertStatus(403);
+
+        // Public serialization hides email
+        $this->assertArrayNotHasKey('email', $comment->fresh()->toArray());
+
+        // Admin can list and moderate any comment
+        Sanctum::actingAs($admin);
+        $this->getJson('/api/v1/comments')
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'comments.data');
+
+        $this->patchJson("/api/v1/comments/{$comment->id}/approve")
+            ->assertStatus(200)
+            ->assertJsonPath('comment.is_approved', true);
+    }
 }

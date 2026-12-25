@@ -6,10 +6,25 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Comment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
 class CommentController extends Controller
 {
+    private function canManageComment(Comment $comment): bool
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return false;
+        }
+
+        if ($user->role === 'admin') {
+            return true;
+        }
+
+        return (int) $comment->article?->user_id === (int) $user->id;
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -25,6 +40,12 @@ class CommentController extends Controller
 
         $query = Comment::with(['article:id,title,slug'])->latest();
 
+        if (Auth::user()?->role !== 'admin') {
+            $query->whereHas('article', function ($q) {
+                $q->where('user_id', Auth::id());
+            });
+        }
+
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")->orWhere('message', 'like', "%{$search}%");
@@ -32,6 +53,8 @@ class CommentController extends Controller
         }
 
         $comments = $query->paginate($limit);
+        $comments->getCollection()->each->makeVisible('email');
+
         return response()->json([
             'message' => 'Get all comments success',
             'comments' => $comments
@@ -80,10 +103,14 @@ class CommentController extends Controller
      */
     public function approve(string $id)
     {
-        $comment = Comment::find($id);
+        $comment = Comment::with('article:id,user_id')->find($id);
         if (!$comment) return response()->json([
             'message' => 'Comment not found'
         ], 404);
+
+        if (!$this->canManageComment($comment)) return response()->json([
+            'message' => 'Forbidden'
+        ], 403);
 
         $comment->update([
             'is_approved' => !$comment->is_approved
@@ -100,10 +127,14 @@ class CommentController extends Controller
      */
     public function destroy(string $id)
     {
-        $comment = Comment::where('id', $id)->first();
+        $comment = Comment::with('article:id,user_id')->where('id', $id)->first();
         if (!$comment) return response()->json([
             'message' => 'Comment not found'
         ], 404);
+
+        if (!$this->canManageComment($comment)) return response()->json([
+            'message' => 'Forbidden'
+        ], 403);
 
         $comment->delete();
 

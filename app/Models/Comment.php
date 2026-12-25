@@ -14,6 +14,10 @@ class Comment extends Model
         'is_approved'
     ];
 
+    protected $hidden = [
+        'email',
+    ];
+
     protected $casts = [
         'is_approved' => 'boolean',
     ];
