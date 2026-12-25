@@ -54,7 +54,7 @@ class PostController extends Controller
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
             'slug' => 'required|string|unique:articles,slug|regex:/^[a-zA-Z0-9.-]+$/',
-            'content' => 'required|string|min:10',
+            'content' => 'required|string|min:10|max:100000',
             'description' => 'nullable|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
             'status' => 'nullable|in:draft,published',
@@ -120,7 +120,7 @@ class PostController extends Controller
                 'regex:/^[a-zA-Z0-9.-]+$/',
                 Rule::unique('articles', 'slug')->ignore($article->id)
             ],
-            'content' => 'required|string|min:10',
+            'content' => 'required|string|min:10|max:100000',
             'description' => 'nullable|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
             'status' => 'nullable|in:draft,published',

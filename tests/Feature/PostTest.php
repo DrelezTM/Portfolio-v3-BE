@@ -96,4 +96,17 @@ class PostTest extends TestCase
             ->assertJsonPath('message', 'Upload image success')
             ->assertJsonStructure(['message', 'path', 'url']);
     }
+
+    public function test_store_rejects_oversized_content(): void
+    {
+        Sanctum::actingAs($this->createUser('author', 'post_max'));
+
+        $this->postJson('/api/v1/posts', [
+            'title' => 'Huge Post',
+            'slug' => 'huge-post',
+            'content' => str_repeat('a', 100001),
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['content']);
+    }
 }
