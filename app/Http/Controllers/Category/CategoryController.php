@@ -24,7 +24,12 @@ class CategoryController extends Controller
         $limit = $request->limit ?? 10;
         $search = $request->search;
 
-        $query = Category::with([ 'articles:id,user_id,category_id,title,slug,status,created_at', 'articles.user:id,username,fullname,role' ])->latest();
+        $query = Category::with([
+            'articles' => fn($q) => $q
+                ->where('status', 'published')
+                ->select(['id', 'user_id', 'category_id', 'title', 'slug', 'status', 'created_at']),
+            'articles.user:id,username,fullname,role',
+        ])->latest();
 
         if ($search) {
             $query->where(function ($q) use ($search) {

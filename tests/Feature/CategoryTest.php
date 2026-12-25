@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Article;
 use App\Models\Category;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -69,5 +70,33 @@ class CategoryTest extends TestCase
         $this->deleteJson("/api/v1/categories/{$category->id}")
             ->assertStatus(200)
             ->assertJsonPath('message', 'Delete category success');
+    }
+
+    public function test_index_excludes_draft_articles(): void
+    {
+        $author = $this->createUser('author', 'cat_draft_author');
+        $category = Category::create(['name' => 'Security', 'slug' => 'security']);
+
+        Article::create([
+            'user_id' => $author->id,
+            'category_id' => $category->id,
+            'title' => 'Public Article',
+            'slug' => 'public-article',
+            'content' => '<p>Public</p>',
+            'status' => 'published',
+        ]);
+        Article::create([
+            'user_id' => $author->id,
+            'category_id' => $category->id,
+            'title' => 'Hidden Draft',
+            'slug' => 'hidden-draft',
+            'content' => '<p>Draft</p>',
+            'status' => 'draft',
+        ]);
+
+        $this->getJson('/api/v1/categories')
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'categories.data.0.articles')
+            ->assertJsonPath('categories.data.0.articles.0.slug', 'public-article');
     }
 }
