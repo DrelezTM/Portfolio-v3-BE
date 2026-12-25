@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -184,10 +185,33 @@ class PostController extends Controller
             Storage::disk('public')->delete($article->thumbnail);
         }
 
+        $this->deleteUnreferencedContentImages($article);
+
         $article->delete();
         return response()->json([
             'message' => 'Delete article success'
         ], 200);
+    }
+
+    private function deleteUnreferencedContentImages(Article $article): void
+    {
+        if (!$article->content) {
+            return;
+        }
+
+        if (!preg_match_all('/\/storage\/(articles\/content\/[^\s"\'<>]+)/', $article->content, $matches)) {
+            return;
+        }
+
+        foreach (array_unique($matches[1]) as $path) {
+            $stillReferenced = Article::where('id', '!=', $article->id)
+                ->where('content', 'like', "%{$path}%")
+                ->exists();
+
+            if (!$stillReferenced && Storage::disk('public')->exists($path)) {
+                Storage::disk('public')->delete($path);
+            }
+        }
     }
 
     /**
@@ -195,6 +219,13 @@ class PostController extends Controller
      */
     public function uploadImage(Request $request)
     {
+        $rateLimitKey = 'post-image-upload:' . Auth::id();
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 20)) {
+            return response()->json([
+                'message' => 'Upload quota exceeded. Please try again later.',
+            ], 429);
+        }
+
         $validator = Validator::make($request->all(), [
             'image' => 'required|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
         ]);
@@ -204,7 +235,8 @@ class PostController extends Controller
             'errors'  => $validator->errors()
         ], 422);
 
-        $path = $request->file('image')->store('articles/content', 'public');
+        RateLimiter::hit($rateLimitKey, 3600);
+        $path = $request->file('image')->store('articles/content/' . Auth::id(), 'public');
 
         return response()->json([
             'message' => 'Upload image success',

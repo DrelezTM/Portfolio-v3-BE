@@ -109,4 +109,21 @@ class PostTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors(['content']);
     }
+
+    public function test_upload_image_enforces_per_user_quota(): void
+    {
+        Storage::fake('public');
+        $author = $this->createUser('author', 'post_quota');
+        Sanctum::actingAs($author);
+
+        for ($i = 0; $i < 20; $i++) {
+            $this->postJson('/api/v1/posts/upload-image', [
+                'image' => UploadedFile::fake()->image("img_{$i}.png"),
+            ])->assertStatus(201);
+        }
+
+        $this->postJson('/api/v1/posts/upload-image', [
+            'image' => UploadedFile::fake()->image('img_over.png'),
+        ])->assertStatus(429);
+    }
 }
