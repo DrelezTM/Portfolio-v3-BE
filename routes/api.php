@@ -28,8 +28,11 @@ Route::prefix('v1')->group(function () {
         
         Route::middleware(['auth:sanctum', 'role:admin,author'])->group(function () {
             Route::post('/', [ CategoryController::class, 'store' ]); // admin & author
-            Route::put('/{id}', [ CategoryController::class, 'update' ]); // admin & author
-            Route::delete('/{id}', [ CategoryController::class, 'destroy' ]); // admin & author
+        });
+
+        Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+            Route::put('/{id}', [ CategoryController::class, 'update' ]); // admin only
+            Route::delete('/{id}', [ CategoryController::class, 'destroy' ]); // admin only
         });
     });
 

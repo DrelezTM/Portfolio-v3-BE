@@ -49,7 +49,7 @@ class CategoryTest extends TestCase
 
     public function test_update(): void
     {
-        Sanctum::actingAs($this->createUser('author', 'cat_update'));
+        Sanctum::actingAs($this->createUser('admin', 'cat_update'));
         $category = Category::create(['name' => 'Old', 'slug' => 'old']);
 
         $this->putJson("/api/v1/categories/{$category->id}", [
@@ -64,12 +64,26 @@ class CategoryTest extends TestCase
 
     public function test_destroy(): void
     {
-        Sanctum::actingAs($this->createUser('author', 'cat_del'));
+        Sanctum::actingAs($this->createUser('admin', 'cat_del'));
         $category = Category::create(['name' => 'Temp', 'slug' => 'temp']);
 
         $this->deleteJson("/api/v1/categories/{$category->id}")
             ->assertStatus(200)
             ->assertJsonPath('message', 'Delete category success');
+    }
+
+    public function test_author_cannot_update_or_delete_category(): void
+    {
+        Sanctum::actingAs($this->createUser('author', 'cat_forbidden'));
+        $category = Category::create(['name' => 'Shared', 'slug' => 'shared']);
+
+        $this->putJson("/api/v1/categories/{$category->id}", [
+            'name' => 'Hacked',
+            'slug' => 'hacked',
+        ])->assertStatus(403);
+
+        $this->deleteJson("/api/v1/categories/{$category->id}")
+            ->assertStatus(403);
     }
 
     public function test_index_excludes_draft_articles(): void
