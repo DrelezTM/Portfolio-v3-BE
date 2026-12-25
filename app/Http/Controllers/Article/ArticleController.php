@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Visitor;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 class ArticleController extends Controller
@@ -58,15 +59,23 @@ class ArticleController extends Controller
             ->take(3)
             ->get(['id', 'user_id', 'category_id', 'title', 'slug', 'thumbnail', 'description', 'created_at', 'updated_at']);
 
-        Visitor::create([
-            'article_id' => $article->id,
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'country' => $this->getCountry($request->ip()),
-            'os' => $this->getOS($request->userAgent()),
-            'browser' => $this->getBrowser($request->userAgent()),
-            'referrer' => $request->headers->get('referer'),
-        ]);
+        $ip = $request->ip();
+        $alreadyVisited = $ip && Visitor::where('article_id', $article->id)
+            ->where('ip_address', $ip)
+            ->where('created_at', '>=', now()->subHour())
+            ->exists();
+
+        if (!$alreadyVisited) {
+            Visitor::create([
+                'article_id' => $article->id,
+                'ip_address' => $ip,
+                'user_agent' => $request->userAgent(),
+                'country' => $this->getCountry($ip),
+                'os' => $this->getOS($request->userAgent()),
+                'browser' => $this->getBrowser($request->userAgent()),
+                'referrer' => $request->headers->get('referer'),
+            ]);
+        }
 
         return response()->json([
             'message' => 'Get article success',
@@ -127,15 +136,21 @@ class ArticleController extends Controller
             return 'Localhost';
         }
 
-        try {
-            $response = Http::timeout(2)->get("https://ipapi.co/{$ip}/country_name/");
-            if ($response->successful() && !empty($response->body())) {
-                return trim($response->body());
-            }
-        } catch (\Exception $e) {
-            // Silently ignore exception to prevent breaking the response
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return 'Localhost';
         }
 
-        return 'Unknown';
+        return Cache::remember('visitor_country:' . md5($ip), now()->addDay(), function () use ($ip) {
+            try {
+                $response = Http::timeout(2)->get("https://ipapi.co/{$ip}/country_name/");
+                if ($response->successful() && !empty($response->body())) {
+                    return trim($response->body());
+                }
+            } catch (\Exception $e) {
+                // Silently ignore exception to prevent breaking the response
+            }
+
+            return 'Unknown';
+        });
     }
 }
