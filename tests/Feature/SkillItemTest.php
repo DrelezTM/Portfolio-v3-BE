@@ -98,4 +98,31 @@ class SkillItemTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('message', 'Delete skill item success');
     }
+
+    public function test_store_sanitizes_malicious_svg_upload(): void
+    {
+        Storage::fake('public');
+        Sanctum::actingAs($this->createUser('admin', 'si_xss'));
+        $group = SkillGroup::create(['name' => 'Security']);
+
+        $maliciousSvg = UploadedFile::fake()->createWithContent(
+            'xss.svg',
+            '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script><a href="javascript:alert(3)"><path d="M0 0h10v10H0z" onclick="alert(4)"/></a></svg>'
+        );
+
+        $response = $this->postJson('/api/v1/skills/items', [
+            'skill_group_id' => $group->id,
+            'name' => 'SanitizedIcon',
+            'icon' => $maliciousSvg,
+        ])->assertStatus(201);
+
+        $storedPath = $response->json('skill.icon');
+        $storedContent = Storage::disk('public')->get($storedPath);
+
+        $this->assertStringNotContainsString('<script', $storedContent);
+        $this->assertStringNotContainsString('onload', $storedContent);
+        $this->assertStringNotContainsString('onclick', $storedContent);
+        $this->assertStringNotContainsString('javascript:', $storedContent);
+        $this->assertStringContainsString('<path', $storedContent);
+    }
 }

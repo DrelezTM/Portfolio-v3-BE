@@ -4,12 +4,26 @@ namespace App\Http\Controllers\Skill;
 
 use App\Http\Controllers\Controller;
 use App\Models\SkillItem;
+use App\Support\SvgSanitizer;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class SkillItemController extends Controller
 {
+    private function storeSanitizedSvg(UploadedFile $file): ?string
+    {
+        $sanitized = SvgSanitizer::clean((string) file_get_contents($file->getRealPath()));
+        if ($sanitized === null) {
+            return null;
+        }
+
+        $path = 'skills/icons/' . Str::uuid() . '.svg';
+        Storage::disk('public')->put($path, $sanitized);
+        return $path;
+    }
     public function index(Request $request)
     {
         $request->validate([
@@ -52,7 +66,13 @@ class SkillItemController extends Controller
 
         $iconPath = null;
         if ($request->hasFile('icon')) {
-            $iconPath = $request->file('icon')->store('skills/icons', 'public');
+            $iconPath = $this->storeSanitizedSvg($request->file('icon'));
+            if ($iconPath === null) {
+                return response()->json([
+                    'message' => 'Invalid field',
+                    'errors' => ['icon' => ['The icon must be a valid SVG file.']],
+                ], 422);
+            }
         }
 
         $createItem = SkillItem::create([
@@ -103,13 +123,21 @@ class SkillItemController extends Controller
         $data = $request->only([ 'skill_group_id', 'name', ]);
 
         if ($request->hasFile('icon')) {
+            $newIconPath = $this->storeSanitizedSvg($request->file('icon'));
+            if ($newIconPath === null) {
+                return response()->json([
+                    'message' => 'Invalid field',
+                    'errors' => ['icon' => ['The icon must be a valid SVG file.']],
+                ], 422);
+            }
+
             // Hapus icon lama jika ada
             if ($item->icon && Storage::disk('public')->exists($item->icon)) {
                 Storage::disk('public')->delete($item->icon);
             }
 
             // Simpan icon baru
-            $data['icon'] = $request->file('icon')->store( 'skills/icons', 'public' );
+            $data['icon'] = $newIconPath;
         }
 
         $item->update($data);

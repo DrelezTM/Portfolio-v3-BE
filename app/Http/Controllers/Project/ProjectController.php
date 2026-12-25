@@ -47,7 +47,7 @@ class ProjectController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string',
             'description' => 'nullable|string',
-            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048', // assuming image upload or string path later, but validation for string or image depends on how the user handles it. We'll use string since the user specified "thumbnail (image, nullable)" which could mean file upload.
+            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048', // assuming image upload or string path later, but validation for string or image depends on how the user handles it. We'll use string since the user specified "thumbnail (image, nullable)" which could mean file upload.
             'github' => 'nullable|url',
             'github2' => 'nullable|url',
             'url' => 'nullable|url',
@@ -119,7 +119,7 @@ class ProjectController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string',
             'description' => 'nullable|string',
-            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'github' => 'nullable|url',
             'github2' => 'nullable|url',
             'url' => 'nullable|url',
