@@ -13,24 +13,20 @@ class SuperAdminSeeder extends Seeder
      */
     public function run(): void
     {
-        $fullname = env('SUPER_ADMIN_FULLNAME', 'Super Admin');
-        $username = env('SUPER_ADMIN_USERNAME');
-        $email = env('SUPER_ADMIN_EMAIL');
-        $password = env('SUPER_ADMIN_PASSWORD');
-
-        if (empty($username) || empty($email) || empty($password)) {
-            $this->command?->warn(
-                'SuperAdminSeeder dilewati: pastikan SUPER_ADMIN_USERNAME, SUPER_ADMIN_EMAIL, dan SUPER_ADMIN_PASSWORD sudah diisi di .env.'
-            );
-
-            return;
+        $fullname = env('SUPER_ADMIN_FULLNAME') ?: 'Administrator';
+        $username = env('SUPER_ADMIN_USERNAME') ?: 'admin';
+        $email = env('SUPER_ADMIN_EMAIL') ?: 'admin@yazidyusuf.my.id';
+        $password = env('SUPER_ADMIN_PASSWORD') ?: 'Admin#123';
+        $role = env('SUPER_ADMIN_ROLE') ?: 'admin';
+        if (!in_array($role, ['admin', 'author'], true)) {
+            $role = 'admin';
         }
 
         $user = User::firstOrNew(['username' => $username]);
         $user->forceFill([
             'fullname' => $fullname,
             'email' => $email,
-            'role' => 'admin',
+            'role' => $role,
             'password' => Hash::make($password),
         ]);
         $user->save();

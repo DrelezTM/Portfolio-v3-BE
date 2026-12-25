@@ -5,7 +5,6 @@ use App\Http\Controllers\Article\PostController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\ProfileController;
-use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Category\CategoryController;
 use App\Http\Controllers\Tag\TagController;
 use App\Http\Controllers\Project\ProjectController;
@@ -19,7 +18,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::prefix('auth')->middleware('throttle:auth')->group(function () {
-        Route::post('/register', [ RegisterController::class, 'register' ]); // all
         Route::post('/login', [ LoginController::class, 'login' ]); // all 
         Route::post('/logout', [ LogoutController::class, 'logout' ])->middleware('auth:sanctum'); // admin & author
     });

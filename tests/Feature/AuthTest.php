@@ -10,17 +10,14 @@ class AuthTest extends TestCase
 {
     use RefreshDatabase, CreatesTestUsers;
 
-    public function test_register(): void
+    public function test_register_is_disabled(): void
     {
         $this->postJson('/api/v1/auth/register', [
             'fullname' => 'Yazid Tester',
             'username' => 'yazid_test',
             'email' => 'yazid_test@example.test',
             'password' => 'Secret123!',
-        ])
-            ->assertStatus(201)
-            ->assertJsonPath('message', 'Register success')
-            ->assertJsonPath('user.role', 'author');
+        ])->assertNotFound();
     }
 
     public function test_login(): void
