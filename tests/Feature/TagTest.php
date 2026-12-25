@@ -48,7 +48,7 @@ class TagTest extends TestCase
 
     public function test_update(): void
     {
-        Sanctum::actingAs($this->createUser('author', 'tag_update'));
+        Sanctum::actingAs($this->createUser('admin', 'tag_update'));
         $tag = Tag::create(['name' => 'Old Tag', 'slug' => 'old-tag']);
 
         $this->putJson("/api/v1/tags/{$tag->id}", [
@@ -62,11 +62,25 @@ class TagTest extends TestCase
 
     public function test_destroy(): void
     {
-        Sanctum::actingAs($this->createUser('author', 'tag_del'));
+        Sanctum::actingAs($this->createUser('admin', 'tag_del'));
         $tag = Tag::create(['name' => 'Temp Tag', 'slug' => 'temp-tag']);
 
         $this->deleteJson("/api/v1/tags/{$tag->id}")
             ->assertStatus(200)
             ->assertJsonPath('message', 'Delete tag success');
+    }
+
+    public function test_author_cannot_update_or_delete_tag(): void
+    {
+        Sanctum::actingAs($this->createUser('author', 'tag_forbidden'));
+        $tag = Tag::create(['name' => 'Shared Tag', 'slug' => 'shared-tag']);
+
+        $this->putJson("/api/v1/tags/{$tag->id}", [
+            'name' => 'Hacked Tag',
+            'slug' => 'hacked-tag',
+        ])->assertStatus(403);
+
+        $this->deleteJson("/api/v1/tags/{$tag->id}")
+            ->assertStatus(403);
     }
 }
