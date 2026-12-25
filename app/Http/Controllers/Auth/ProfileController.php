@@ -34,13 +34,25 @@ class ProfileController extends Controller
      */
     public function show(string $username)
     {
-        $user = User::with([
-            'articles:id,user_id,category_id,title,slug,status,created_at',
-            'articles.category:id,name,slug'
-        ])->where('username', $username)->select(['id', 'fullname', 'username', 'role', 'created_at', 'updated_at'])->first();
+        $user = User::where('username', $username)
+            ->select(['id', 'fullname', 'username', 'role', 'created_at', 'updated_at'])
+            ->first();
+
         if (!$user) return response()->json([
             'message' => 'User not found'
         ], 404);
+
+        $isOwnerOrAdmin = (int) $user->id === (int) Auth::id() || Auth::user()?->role === 'admin';
+
+        $user->load([
+            'articles' => function ($query) use ($isOwnerOrAdmin) {
+                $query->select(['id', 'user_id', 'category_id', 'title', 'slug', 'status', 'created_at']);
+                if (!$isOwnerOrAdmin) {
+                    $query->where('status', 'published');
+                }
+            },
+            'articles.category:id,name,slug',
+        ]);
 
         return response()->json([
             'message' => 'Get user success',
