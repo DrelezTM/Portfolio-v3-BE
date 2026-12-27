@@ -1,0 +1,9 @@
+---
+deployment:
+  tasks:
+    - export COMPOSER_ALLOW_SUPERUSER=1
+    - composer install --no-dev --optimize-autoloader --no-interaction
+    - php artisan storage:link || true
+    - php artisan migrate --force
+    - php artisan optimize:clear
+    - php artisan optimize
